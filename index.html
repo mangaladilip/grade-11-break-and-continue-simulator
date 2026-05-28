@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #F9f9fa; color: #232323; font-family: 'Outfit', sans-serif; padding: 40px; font-size: 18px; }
+        .main-wrapper { display: flex; gap: 20px; max-width: 1000px; margin: auto; }
+        .left-panel { flex: 2; }
+        .right-panel { flex: 1; }
+        .container { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h2 { color: #724b9e; }
+        .code-container { background: #232323; color: #fff; padding: 20px; border-radius: 6px; font-family: monospace; font-size: 20px; line-height: 2.2; }
+        .code-line { padding: 4px 8px; border-radius: 4px; }
+        .active-line { background-color: rgba(232, 210, 39, 0.4); border: 1px solid #e8d227; }
+        #state-display { margin: 20px 0; padding: 15px; background: #e8d227; border-radius: 6px; font-weight: 600; }
+        input { width: 50px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { background-color: #724b9e; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 6px; font-weight: 600; }
+        #output-box { background: #232323; color: #fff; padding: 20px; border-radius: 6px; height: 350px; overflow-y: auto; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="left-panel container">
+        <h2>Loop Control Simulator</h2>
+        <div style="margin-bottom: 20px;">
+            i=0, stop=5, <br>
+            Break at: <input id="breakVal" type="number" value="4"> 
+            Continue at: <input id="contVal" type="number" value="2">
+            <button onclick="initSimulator()">Initialize</button>
+            <button onclick="nextStep()">Next Step</button>
+        </div>
+
+        <div id="state-display">Current value of i: --</div>
+
+        <strong>Python Code:</strong>
+        <div class="code-container">
+            <div id="line-0" class="code-line">while i &lt; stop:</div>
+            <div id="line-1" class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;if i == cont_val: continue</div>
+            <div id="line-2" class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;if i == break_val: break</div>
+            <div id="line-3" class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;print(i)</div>
+            <div id="line-4" class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;i += 1</div>
+        </div>
+    </div>
+
+    <div class="right-panel container">
+        <strong>Terminal Output:</strong>
+        <div id="output-box"></div>
+    </div>
+</div>
+
+<script>
+    let i, stop, breakVal, contVal, stepCount;
+
+    function initSimulator() {
+        i = 0; stop = 5;
+        breakVal = parseInt(document.getElementById('breakVal').value);
+        contVal = parseInt(document.getElementById('contVal').value);
+        stepCount = 0;
+        document.getElementById('output-box').innerHTML = "";
+        updateState();
+    }
+
+    function updateState() { document.getElementById('state-display').innerText = "Current value of i: " + i; }
+
+    function nextStep() {
+        const lines = [0,1,2,3,4].map(n => document.getElementById('line-' + n));
+        lines.forEach(l => l.classList.remove('active-line'));
+
+        if (i >= stop) { document.getElementById('output-box').innerHTML += "Loop finished.<br>"; return; }
+
+        if (stepCount === 0) {
+            lines[0].classList.add('active-line');
+            stepCount = 1;
+        } else if (stepCount === 1) {
+            lines[1].classList.add('active-line');
+            if (i === contVal) { i++; updateState(); stepCount = 0; } else stepCount = 2;
+        } else if (stepCount === 2) {
+            lines[2].classList.add('active-line');
+            if (i === breakVal) { document.getElementById('output-box').innerHTML += "Break triggered.<br>"; i = stop; } else stepCount = 3;
+        } else if (stepCount === 3) {
+            lines[3].classList.add('active-line');
+            document.getElementById('output-box').innerHTML += ">> " + i + "<br>";
+            stepCount = 4;
+        } else {
+            lines[4].classList.add('active-line');
+            i++; updateState();
+            stepCount = 0;
+        }
+    }
+</script>
+</body>
+</html>
